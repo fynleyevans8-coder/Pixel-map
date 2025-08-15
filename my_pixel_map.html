@@ -1,0 +1,67 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>My Pixel Map</title>
+  <style>
+    body { margin: 0; background: #111; display: flex; justify-content: center; align-items: center; height: 100vh; }
+    canvas { border: 2px solid #fff; image-rendering: pixelated; touch-action: none; }
+    #toolbar {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.8);
+      padding: 5px;
+      border-radius: 5px;
+    }
+    input[type=color] { width: 40px; height: 40px; border: none; }
+    button { margin-left: 5px; padding: 5px 10px; font-size: 16px; }
+  </style>
+</head>
+<body>
+  <canvas id="mapCanvas" width="800" height="400"></canvas>
+  <div id="toolbar">
+    <input type="color" id="colorPicker" value="#ff0000">
+    <button onclick="clearCanvas()">Clear</button>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('mapCanvas');
+    const ctx = canvas.getContext('2d');
+    const colorPicker = document.getElementById('colorPicker');
+
+    // Load a world map image as background
+    const mapImage = new Image();
+    mapImage.src = "https://upload.wikimedia.org/wikipedia/commons/thumb/8/80/World_map_-_low_resolution.svg/1024px-World_map_-_low_resolution.svg.png";
+    mapImage.onload = () => {
+      ctx.drawImage(mapImage, 0, 0, canvas.width, canvas.height);
+    };
+
+    const pixelSize = 5; // size of "pixels"
+    function getMousePos(evt) {
+      const rect = canvas.getBoundingClientRect();
+      return {
+        x: Math.floor((evt.clientX - rect.left) / pixelSize) * pixelSize,
+        y: Math.floor((evt.clientY - rect.top) / pixelSize) * pixelSize
+      };
+    }
+
+    function drawPixel(x, y, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(x, y, pixelSize, pixelSize);
+    }
+
+    canvas.addEventListener('click', (evt) => {
+      const pos = getMousePos(evt);
+      drawPixel(pos.x, pos.y, colorPicker.value);
+    });
+
+    function clearCanvas() {
+      ctx.drawImage(mapImage, 0, 0, canvas.width, canvas.height);
+    }
+  </script>
+</body>
+</html>
